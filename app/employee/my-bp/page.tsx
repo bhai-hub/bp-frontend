@@ -1,147 +1,146 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import DashboardLayout from '../../../components/DashboardLayout';
 import ProtectedRoute from '../../../components/ProtectedRoute';
-import StatCard from '../../../components/StatCard';
 import api from '../../../lib/api';
 
+type WalletData = {
+  employee?: {
+    employeeCode?: string;
+    department?: string;
+    designation?: string;
+    organization?: { name?: string; currency?: string };
+    user?: { firstName?: string; lastName?: string };
+  };
+  wallet?: { spendableBalance?: number; loyaltyBalance?: number; lifetimeBalance?: number };
+  recentActivity?: Array<{
+    id: string;
+    type: string;
+    amount: number;
+    description: string;
+    reference?: string;
+    createdAt: string;
+  }>;
+};
+
+const money = (value = 0) => Number(value).toLocaleString('en-IN');
+const debitTypes = ['REDEMPTION'];
+
 export default function EmployeeMyBpPage() {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<WalletData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
     const fetchWallet = async () => {
       try {
-        setIsLoading(true);
         const res = await api.get('/employees/me');
-        if (res.data.success) {
-          setData(res.data.data);
-        }
+        if (active && res.data.success) setData(res.data.data);
       } catch (err: any) {
-        setError(err.response?.data?.message || err.message || 'Failed to load wallet');
+        if (active) setError(err.response?.data?.message || err.message || 'Unable to load your wallet.');
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
-
     fetchWallet();
+    return () => { active = false; };
   }, []);
+
+  const wallet = data?.wallet || {};
+  const transactions = data?.recentActivity || [];
+  const employee = data?.employee;
 
   return (
     <ProtectedRoute allowedRoles={['EMPLOYEE']}>
       <DashboardLayout allowedRoles={['EMPLOYEE']}>
-        <div className="mb-4">
-          <h4 className="fw-bold text-dark mb-1">My Brownie Points Wallet</h4>
-          <p className="text-muted small mb-0">
-            Authoritative logical separation of your earned company recognition currency.
-          </p>
+        <div className="wallet-page">
+          <div className="wallet-page-heading">
+            <div>
+              <div className="page-eyebrow">EMPLOYEE ACCOUNT</div>
+              <h1>My wallet</h1>
+              <p>View your Brownie Points balance and account activity.</p>
+            </div>
+            <Link href="/employee/activity" className="btn btn-outline-secondary btn-sm">
+              <i className="bi bi-clock-history me-2" />Full activity
+            </Link>
+          </div>
+
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
+
+          {isLoading ? (
+            <div className="wallet-loading" role="status">Loading wallet details…</div>
+          ) : (
+            <>
+              <section className="wallet-balance-panel" aria-label="Available wallet balance">
+                <div className="wallet-balance-copy">
+                  <span>AVAILABLE BALANCE</span>
+                  <div className="wallet-balance-number">{money(wallet.spendableBalance)} <small>BP</small></div>
+                  <p>Points currently available in your wallet</p>
+                </div>
+                <div className="wallet-account-meta">
+                  <span>ACCOUNT HOLDER</span>
+                  <strong>{employee?.user?.firstName || ''} {employee?.user?.lastName || ''}</strong>
+                  <span>EMPLOYEE ID</span>
+                  <strong>{employee?.employeeCode || '—'}</strong>
+                  <span>ORGANIZATION</span>
+                  <strong>{employee?.organization?.name || '—'}</strong>
+                </div>
+              </section>
+
+              <section className="wallet-summary-grid" aria-label="Wallet summary">
+                <article className="wallet-summary-card">
+                  <span className="wallet-summary-label">Spendable balance</span>
+                  <strong>{money(wallet.spendableBalance)} <small>BP</small></strong>
+                  <p>Available to use</p>
+                </article>
+                <article className="wallet-summary-card">
+                  <span className="wallet-summary-label">Loyalty balance</span>
+                  <strong>{money(wallet.loyaltyBalance)} <small>BP</small></strong>
+                  <p>Linked to tenure milestones</p>
+                </article>
+                <article className="wallet-summary-card">
+                  <span className="wallet-summary-label">Lifetime points earned</span>
+                  <strong>{money(wallet.lifetimeBalance)} <small>BP</small></strong>
+                  <p>Cumulative points credited</p>
+                </article>
+              </section>
+
+              <section className="wallet-transactions">
+                <div className="wallet-section-heading">
+                  <div>
+                    <h2>Recent transactions</h2>
+                    <p>Your latest wallet entries</p>
+                  </div>
+                  <Link href="/employee/activity">View all <i className="bi bi-arrow-right ms-1" /></Link>
+                </div>
+                {transactions.length === 0 ? (
+                  <div className="wallet-empty">No wallet transactions have been recorded yet.</div>
+                ) : (
+                  <div className="table-responsive">
+                    <table className="table wallet-table align-middle mb-0">
+                      <thead><tr><th>TRANSACTION</th><th>REFERENCE</th><th>DATE</th><th className="text-end">POINTS</th></tr></thead>
+                      <tbody>
+                        {transactions.slice(0, 6).map((tx) => {
+                          const isDebit = debitTypes.includes(tx.type);
+                          return <tr key={tx.id}>
+                            <td><strong>{tx.description || tx.type}</strong><span className="wallet-transaction-type">{tx.type.replaceAll('_', ' ')}</span></td>
+                            <td className="text-muted">{tx.reference || '—'}</td>
+                            <td className="text-muted">{new Date(tx.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
+                            <td className={`text-end wallet-amount ${isDebit ? 'debit' : 'credit'}`}>{isDebit ? '−' : '+'}{money(tx.amount)} BP</td>
+                          </tr>;
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+              <p className="wallet-footnote"><i className="bi bi-info-circle me-2" />Your wallet balance is maintained by the Brownie Points account system. Contact your HR team if a transaction looks incorrect.</p>
+            </>
+          )}
         </div>
-
-        {error && (
-          <div className="alert alert-danger py-2 px-3 small mb-4" role="alert">
-            <i className="bi bi-exclamation-triangle-fill me-2"></i> {error}
-          </div>
-        )}
-
-        {isLoading ? (
-          <div className="text-center py-5">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="row g-3 mb-4">
-              <div className="col-md-4">
-                <StatCard
-                  label="Spendable Balance"
-                  value={`${(data?.wallet?.spendableBalance || 0).toLocaleString()} BP`}
-                  icon="bi-wallet-fill"
-                  badge={{ text: 'Liquid', variant: 'success' }}
-                  subtext="Immediately accessible for redemptions"
-                />
-              </div>
-
-              <div className="col-md-4">
-                <StatCard
-                  label="Loyalty Balance"
-                  value={`${(data?.wallet?.loyaltyBalance || 0).toLocaleString()} BP`}
-                  icon="bi-shield-lock-fill"
-                  badge={{ text: 'Tenure Locked', variant: 'warning' }}
-                  subtext="Unlocks on annual work milestone"
-                />
-              </div>
-
-              <div className="col-md-4">
-                <StatCard
-                  label="Lifetime Career Score"
-                  value={`${(data?.wallet?.lifetimeBalance || 0).toLocaleString()} BP`}
-                  icon="bi-trophy-fill"
-                  badge={{ text: 'Cumulative', variant: 'blue' }}
-                  subtext="Never decreases upon redemptions"
-                />
-              </div>
-            </div>
-
-            <div className="row g-4">
-              <div className="col-lg-6">
-                <div className="enterprise-card h-100">
-                  <div className="enterprise-card-header">
-                    <span>Wallet Architecture & Rules</span>
-                  </div>
-                  <div className="p-4 d-flex flex-column gap-3 small">
-                    <div className="border-bottom pb-2">
-                      <div className="fw-bold text-dark">One Unified BP Currency</div>
-                      <div className="text-muted">
-                        All recognition is denominated in standard Brownie Points (BP). There are no secondary tokens or volatile exchange rates.
-                      </div>
-                    </div>
-
-                    <div className="border-bottom pb-2">
-                      <div className="fw-bold text-dark">Spendable vs. Lifetime Distinction</div>
-                      <div className="text-muted">
-                        When you spend points on perks or awards, only your <strong>Spendable Balance</strong> decreases. Your <strong>Lifetime Career Score</strong> remains intact as permanent proof of your cumulative impact.
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="fw-bold text-dark">Authoritative Backend Validation</div>
-                      <div className="text-muted">
-                        Wallet balances are maintained directly in the enterprise PostgreSQL database with strict transactional ledgering.
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="col-lg-6">
-                <div className="enterprise-card h-100">
-                  <div className="enterprise-card-header">
-                    <span>Upcoming Milestone & Redemption Program</span>
-                  </div>
-                  <div className="p-4">
-                    <div className="alert alert-info py-2 px-3 small mb-3 border">
-                      <i className="bi bi-info-circle-fill me-2"></i>
-                      Redemption catalog (Day 4 engine) connects your spendable points to digital gift cards, travel stipends, and learning credits.
-                    </div>
-
-                    <div className="p-3 bg-light border">
-                      <div className="d-flex justify-content-between align-items-center mb-1">
-                        <span className="fw-semibold text-dark small">Next Loyalty Unlock</span>
-                        <span className="badge bg-white text-dark border small">Work Anniversary</span>
-                      </div>
-                      <div className="text-muted small">
-                        {(data?.wallet?.loyaltyBalance || 0).toLocaleString()} Loyalty BP will transfer to your spendable wallet upon reaching your tenure anniversary.
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </>
-        )}
       </DashboardLayout>
     </ProtectedRoute>
   );

@@ -70,12 +70,13 @@ export default function AdminDashboardPage() {
 
   return (
     <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
-      <DashboardLayout allowedRoles={['SUPER_ADMIN']}>
+      <DashboardLayout allowedRoles={['SUPER_ADMIN']} variant="superAdmin">
+        <div className="super-admin-dashboard">
         {/* Page Title & Actions */}
-        <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div className="admin-page-heading d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
           <div>
-            <h4 className="fw-bold text-dark mb-1">Super Admin Dashboard</h4>
-            <p className="text-muted small mb-0">
+            <h1 className="admin-page-title mb-1">Super Admin <span>Dashboard</span></h1>
+            <p className="admin-page-subtitle mb-0">
               System-wide metrics, multi-tenant organizations, and global Brownie Points reserves.
             </p>
           </div>
@@ -85,12 +86,12 @@ export default function AdminDashboardPage() {
                 setPurchaseRef(`PURCHASE-${Date.now().toString().slice(-6)}`);
                 setShowPurchaseModal(true);
               }}
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary admin-primary-action"
             >
-              <i className="bi bi-cart-plus me-1"></i> Purchase BP for Organization
+              <i className="bi bi-cart-plus me-2"></i> Purchase BP for Organization
             </button>
-            <Link href="/admin/organizations" className="btn btn-outline-secondary btn-sm">
-              <i className="bi bi-building-add me-1"></i> Manage Organizations
+            <Link href="/admin/organizations" className="btn btn-outline-secondary admin-secondary-action">
+              <i className="bi bi-building-add me-2"></i> Manage Organizations
             </Link>
           </div>
         </div>
@@ -116,8 +117,8 @@ export default function AdminDashboardPage() {
           </div>
         ) : (
           <>
-            {/* 7 Admin KPI Cards */}
-            <div className="row g-3 mb-4">
+            {/* Organization and workforce overview */}
+            <div className="row g-3 mb-4 admin-overview-grid">
               <div className="col-xl-3 col-sm-6">
                 <StatCard
                   label="Organizations"
@@ -150,8 +151,10 @@ export default function AdminDashboardPage() {
                   subtext="Across all tenants"
                 />
               </div>
+            </div>
 
-              {/* BP Financial Figures */}
+            {/* Brownie Points financial overview */}
+            <div className="row g-3 mb-4 admin-financial-grid">
               <div className="col-xl-4 col-md-6">
                 <StatCard
                   label="Total BP Purchased"
@@ -179,10 +182,10 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="row g-4 mb-4">
+            <div className="row g-4 mb-4 admin-detail-grid">
               {/* Organizations Table */}
               <div className="col-lg-8">
-                <div className="enterprise-card">
+                <div className="enterprise-card admin-directory-card">
                   <div className="enterprise-card-header d-flex justify-content-between align-items-center">
                     <span>Organizations Directory</span>
                     <Link href="/admin/organizations" className="text-decoration-none small">
@@ -245,7 +248,7 @@ export default function AdminDashboardPage() {
 
               {/* Audit Trail */}
               <div id="audit" className="col-lg-4">
-                <div className="enterprise-card h-100">
+                <div className="enterprise-card admin-audit-card h-100">
                   <div className="enterprise-card-header">
                     <span>System Audit Trail</span>
                   </div>
@@ -378,6 +381,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         )}
+        </div>
       </DashboardLayout>
     </ProtectedRoute>
   );

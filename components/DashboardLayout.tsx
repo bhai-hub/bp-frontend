@@ -16,9 +16,10 @@ interface NavItem {
 interface DashboardLayoutProps {
   children: React.ReactNode;
   allowedRoles: RoleType[];
+  variant?: 'superAdmin';
 }
 
-export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, allowedRoles }) => {
+export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, allowedRoles, variant }) => {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const { setIsToolbarOpen } = useAccessibility();
@@ -55,6 +56,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, allo
   };
 
   const navItems = getNavItems();
+  // Apply the Super Admin visual system consistently across every Super Admin route.
+  const isSuperAdminLayout = variant === 'superAdmin' || user?.role === 'SUPER_ADMIN';
 
   const getPortalTitle = () => {
     if (user?.role === 'SUPER_ADMIN') return 'Super Admin Portal';
@@ -63,7 +66,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, allo
   };
 
   return (
-    <div className="dashboard-container">
+    <div className={`dashboard-container ${isSuperAdminLayout ? 'super-admin-layout' : ''}`}>
       {/* Sidebar */}
       <aside className="dashboard-sidebar" aria-label="Sidebar navigation">
         <div className="p-3 border-bottom d-flex align-items-center gap-2">
@@ -79,9 +82,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, allo
         </div>
 
         {/* Navigation links */}
+        {isSuperAdminLayout && (
+          <div className="super-admin-sidebar-label">SYSTEM PLATFORM</div>
+        )}
         <nav className="py-3 flex-grow-1" aria-label="Portal Navigation">
           {navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const itemPath = item.href.split('#')[0];
+            const isActive = !item.href.includes('#') && (
+              pathname === itemPath ||
+              (itemPath !== '/admin' && itemPath !== '/hr' && itemPath !== '/employee' && pathname.startsWith(`${itemPath}/`))
+            );
             return (
               <Link
                 key={item.href}
@@ -168,6 +178,17 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, allo
               <i className="bi bi-code-slash me-1" aria-hidden="true"></i>
               <span className="d-none d-sm-inline">Swagger API</span>
             </a>
+            {variant === 'superAdmin' && (
+              <div className="super-admin-profile-chip">
+                <span className="super-admin-avatar" aria-hidden="true">
+                  {(user?.firstName?.[0] || 'S')}{(user?.lastName?.[0] || 'A')}
+                </span>
+                <span className="super-admin-profile-copy">
+                  <strong>{user?.firstName} {user?.lastName}</strong>
+                  <small>System Administrator</small>
+                </span>
+              </div>
+            )}
           </div>
         </header>
 

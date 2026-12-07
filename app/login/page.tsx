@@ -4,6 +4,35 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../context/AuthContext';
+import styles from './login.module.css';
+
+type DemoAccount = {
+  title: string;
+  email: string;
+  password: string;
+  icon: string;
+};
+
+const demoAccounts: DemoAccount[] = [
+  {
+    title: 'Super Admin',
+    email: 'superadmin@browniepoints.com',
+    password: 'Admin@123456',
+    icon: 'bi-person-fill',
+  },
+  {
+    title: 'HR Manager (Acme Tech)',
+    email: 'hr@acme.com',
+    password: 'Hr@123456',
+    icon: 'bi-people-fill',
+  },
+  {
+    title: 'Employee (Alex Miller)',
+    email: 'alex.miller@acme.com',
+    password: 'Employee@123',
+    icon: 'bi-person-badge-fill',
+  },
+];
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -29,7 +58,11 @@ export default function LoginPage() {
         router.push('/employee');
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || err.message || 'Authentication failed. Please verify your credentials.');
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          'Authentication failed. Please verify your credentials.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -42,90 +75,102 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-vh-100 bg-light d-flex flex-column justify-content-between">
-      {/* Top Brand bar */}
-      <header className="p-3 bg-white border-bottom d-flex justify-content-between align-items-center" role="banner">
-        <Link href="/" className="d-flex align-items-center gap-2 text-decoration-none" aria-label="Brownie Points Homepage">
-          <div className="brand-icon-box" aria-hidden="true">
-            BP
-          </div>
-          <span className="brand-title">Brownie Points</span>
-        </Link>
-        <Link href="/" className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" aria-label="Return to homepage">
-          <i className="bi bi-arrow-left" aria-hidden="true"></i> Back to Homepage
-        </Link>
-      </header>
+    <main id="main-content" tabIndex={-1} className={styles.loginPage}>
+      <div className={styles.backgroundGlow} aria-hidden="true" />
+      <div className={`${styles.wave} ${styles.waveOne}`} aria-hidden="true" />
+      <div className={`${styles.wave} ${styles.waveTwo}`} aria-hidden="true" />
 
-      {/* Login Card Container */}
-      <main id="main-content" tabIndex={-1} className="container py-5 d-flex justify-content-center align-items-center flex-grow-1">
-        <div style={{ maxWidth: '460px', width: '100%' }}>
-          <div className="enterprise-card p-4 p-sm-5 bg-white shadow-sm border rounded">
-            <div className="text-center mb-4">
-              <h1 className="fw-bold text-dark mb-1 fs-4">Enterprise Portal Sign In</h1>
-              <p className="text-muted small">
-                Enter your corporate credentials or select a pre-configured demo account below.
-              </p>
+      <div className={styles.pageShell}>
+        <section className={styles.introPanel} aria-label="Brownie Points platform overview">
+          <Link href="/" className={styles.brand} aria-label="Brownie Points Homepage">
+            <span className={styles.brandMark}>BP</span>
+            <span className={styles.brandName}>Brownie Points</span>
+          </Link>
+
+          <div className={styles.introContent}>
+            <h1 className={styles.heroTitle}>
+              Enterprise
+              <span>Portal</span>
+            </h1>
+            <p className={styles.heroDescription}>
+              A unified platform to manage rewards, engagement, and recognition across your organization.
+            </p>
+
+            <div className={styles.featureList}>
+              <div className={styles.featureItem}>
+                <span className={styles.featureIcon} aria-hidden="true"><i className="bi bi-star" /></span>
+                <span><strong>Employee Recognition</strong><small>Acknowledge and reward contributions</small></span>
+              </div>
+              <div className={styles.featureItem}>
+                <span className={styles.featureIcon} aria-hidden="true"><i className="bi bi-layers" /></span>
+                <span><strong>Points &amp; Rewards</strong><small>Track, redeem and manage points</small></span>
+              </div>
+              <div className={styles.featureItem}>
+                <span className={styles.featureIcon} aria-hidden="true"><i className="bi bi-bar-chart-line-fill" /></span>
+                <span><strong>Insights &amp; Reports</strong><small>Measure engagement and impact</small></span>
+              </div>
+            </div>
+          </div>
+
+          <p className={styles.panelFootnote}>A smarter way to recognize great work.</p>
+        </section>
+
+        <section className={styles.formPanel} aria-label="Enterprise sign in">
+          <div className={styles.loginCard}>
+            <div className={styles.cardHeading}>
+              <span className={styles.cardEyebrow}>WELCOME BACK</span>
+              <h2>Enterprise Portal Sign In</h2>
+              <p>Enter your corporate credentials or select a pre-configured demo account below.</p>
             </div>
 
             {error && (
-              <div
-                id="login-error-msg"
-                className="alert alert-danger py-2 px-3 small mb-4 d-flex align-items-center"
-                role="alert"
-                aria-live="assertive"
-              >
-                <i className="bi bi-exclamation-triangle-fill me-2 flex-shrink-0" aria-hidden="true"></i>
-                <div>{error}</div>
+              <div id="login-error-msg" className={styles.errorMessage} role="alert" aria-live="assertive">
+                <i className="bi bi-exclamation-triangle-fill" aria-hidden="true" />
+                <span>{error}</span>
               </div>
             )}
 
-            <form onSubmit={handleLogin} noValidate={false}>
-              <div className="mb-3">
-                <label
-                  htmlFor="login-email"
-                  className="form-label small fw-semibold text-muted text-uppercase letter-spacing d-block"
-                >
-                  Work Email Address <span className="text-danger" aria-hidden="true">*</span>
+            <form onSubmit={handleLogin} className={styles.loginForm}>
+              <div className={styles.fieldGroup}>
+                <label htmlFor="login-email" className={styles.fieldLabel}>
+                  Work Email Address <span aria-hidden="true">*</span>
                 </label>
-                <input
-                  id="login-email"
-                  type="email"
-                  className="form-control"
-                  placeholder="name@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  aria-required="true"
-                  aria-describedby={error ? "login-error-msg" : undefined}
-                  autoComplete="email"
-                />
+                <div className={styles.inputWrap}>
+                  <i className={`bi bi-envelope ${styles.inputIcon}`} aria-hidden="true" />
+                  <input
+                    id="login-email"
+                    type="email"
+                    placeholder="name@company.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    aria-required="true"
+                    aria-describedby={error ? 'login-error-msg' : undefined}
+                    autoComplete="email"
+                  />
+                </div>
               </div>
 
-              <div className="mb-4">
-                <div className="d-flex justify-content-between align-items-center mb-1">
-                  <label
-                    htmlFor="login-password"
-                    className="form-label small fw-semibold text-muted text-uppercase letter-spacing mb-0"
-                  >
-                    Password <span className="text-danger" aria-hidden="true">*</span>
-                  </label>
-                </div>
-                <div className="input-group">
+              <div className={styles.fieldGroup}>
+                <label htmlFor="login-password" className={styles.fieldLabel}>
+                  Password <span aria-hidden="true">*</span>
+                </label>
+                <div className={styles.inputWrap}>
+                  <i className={`bi bi-lock ${styles.inputIcon}`} aria-hidden="true" />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
-                    className="form-control"
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     aria-required="true"
-                    aria-describedby={error ? "login-error-msg" : undefined}
+                    aria-describedby={error ? 'login-error-msg' : undefined}
                     autoComplete="current-password"
                   />
                   <button
                     type="button"
-                    className="btn btn-outline-secondary"
+                    className={styles.passwordToggle}
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
@@ -134,85 +179,22 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <button
-                type="submit"
-                className="btn btn-primary w-100 py-2 fw-medium"
-                disabled={isSubmitting}
-                aria-label={isSubmitting ? 'Signing in, please wait...' : 'Sign in to dashboard'}
-              >
-                {isSubmitting ? (
-                  <>
-                    <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                    <span>Signing In...</span>
-                  </>
-                ) : (
-                  'Sign In to Dashboard'
-                )}
+              <button type="submit" className={styles.submitButton} disabled={isSubmitting}>
+                {isSubmitting ? <><span className={styles.spinner} /> Signing In...</> : <>Sign In to Dashboard <i className="bi bi-arrow-right" aria-hidden="true" /></>}
               </button>
             </form>
 
-            {/* Quick-fill Demo Personas */}
-            <div className="mt-4 pt-3 border-top">
-              <div className="text-center mb-3">
-                <span className="small text-muted fw-semibold text-uppercase" style={{ fontSize: '0.75rem' }}>
-                  Quick-Fill Demo Credentials
-                </span>
-              </div>
-              <div className="d-flex flex-column gap-2">
-                <button
-                  type="button"
-                  onClick={() => fillDemo('superadmin@browniepoints.com', 'Admin@123456')}
-                  className="btn btn-sm btn-outline-secondary d-flex justify-content-between align-items-center text-start p-2"
-                  aria-label="Use Super Admin demo credentials: superadmin@browniepoints.com"
-                >
-                  <div>
-                    <span className="fw-semibold text-dark d-block">Super Admin</span>
-                    <span className="d-block text-muted" style={{ fontSize: '0.75rem' }}>
-                      superadmin@browniepoints.com
-                    </span>
-                  </div>
-                  <i className="bi bi-shield-lock text-primary fs-5" aria-hidden="true"></i>
-                </button>
 
-                <button
-                  type="button"
-                  onClick={() => fillDemo('hr@acme.com', 'Hr@123456')}
-                  className="btn btn-sm btn-outline-secondary d-flex justify-content-between align-items-center text-start p-2"
-                  aria-label="Use HR Manager demo credentials: hr@acme.com"
-                >
-                  <div>
-                    <span className="fw-semibold text-dark d-block">HR Manager (Acme Tech)</span>
-                    <span className="d-block text-muted" style={{ fontSize: '0.75rem' }}>
-                      hr@acme.com
-                    </span>
-                  </div>
-                  <i className="bi bi-people text-success fs-5" aria-hidden="true"></i>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => fillDemo('alex.miller@acme.com', 'Employee@123')}
-                  className="btn btn-sm btn-outline-secondary d-flex justify-content-between align-items-center text-start p-2"
-                  aria-label="Use Employee demo credentials: alex.miller@acme.com"
-                >
-                  <div>
-                    <span className="fw-semibold text-dark d-block">Employee (Alex Miller)</span>
-                    <span className="d-block text-muted" style={{ fontSize: '0.75rem' }}>
-                      alex.miller@acme.com
-                    </span>
-                  </div>
-                  <i className="bi bi-person text-info fs-5" aria-hidden="true"></i>
-                </button>
-              </div>
+            <div className={styles.cardFooter}>
+              <Link href="/" className={styles.homeButton}>
+                <i className="bi bi-arrow-left" aria-hidden="true" /> Back to Homepage
+              </Link>
+              <span className={styles.secureNote}><i className="bi bi-shield-check" aria-hidden="true" /> Secure enterprise access</span>
             </div>
           </div>
-        </div>
-      </main>
-
-      {/* Footer copyright */}
-      <footer className="py-3 text-center text-muted small border-top bg-white" role="contentinfo">
-        Brownie Points Enterprise Infrastructure &copy; {new Date().getFullYear()}
-      </footer>
-    </div>
+          <p className={styles.copyright}>Brownie Points Enterprise Infrastructure &copy; {new Date().getFullYear()}</p>
+        </section>
+      </div>
+    </main>
   );
 }

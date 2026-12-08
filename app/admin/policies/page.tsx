@@ -370,14 +370,14 @@ export default function JurisdictionPoliciesPage() {
                           >
                             <i className="bi bi-eye" aria-hidden="true"></i>
                           </button>
-                          <Link
-                            href={`/admin/policies/${p.countryCode}`}
+                          <a
+                            href={`/admin/policies/${p.countryCode}/`}
                             className="btn btn-outline-primary"
                             title="Configure Policy"
                             aria-label={`Configure policy for ${p.country?.name || p.countryCode}`}
                           >
                             <i className="bi bi-gear me-1" aria-hidden="true"></i> Configure
-                          </Link>
+                          </a>
                         </div>
                       </td>
                     </tr>

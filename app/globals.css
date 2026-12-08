@@ -1862,7 +1862,7 @@ html[data-contrast="high"] .site-nav .navbar-brand span {
 html[data-contrast="high"] section:has(.testimonial-card) {
     background: #000000 !important;
 }
-
+    
 /* Black hero background */
 html[data-contrast="high"] .hero-section {
     background: #000000 !important;
@@ -1879,7 +1879,7 @@ html[data-contrast="high"] .hero-title {
 html[data-contrast="high"] .hero-body {
     color: #b0b0b0 !important;
 }
-
+    
 
 /* Demo credentials text visibility */
 html[data-contrast="high"] .btn-outline-secondary .text-dark {
@@ -1913,7 +1913,7 @@ html[data-contrast="high"] .btn-outline-secondary .text-muted {
 html[data-contrast="high"] .site-nav .nav-link:hover {
     background-color: #2563EB !important;
     color: #FFFFFF !important;
-}
+}    
 
 
 

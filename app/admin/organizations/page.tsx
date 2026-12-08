@@ -188,7 +188,7 @@ export default function AdminOrganizationsPage() {
                   organizations.map((org) => (
                     <tr key={org.id}>
                       <td className="fw-bold text-dark">
-                        <Link href={`/admin/organizations/${org.id}`} className="text-dark text-decoration-none">
+                        <Link href={`/admin/organizations/detail/?id=${encodeURIComponent(org.id)}`} className="text-dark text-decoration-none">
                           {org.name}
                         </Link>
                         <div className="text-muted small" style={{ fontSize: '0.72rem' }}>
@@ -233,7 +233,7 @@ export default function AdminOrganizationsPage() {
                       </td>
                       <td className="text-end">
                         <Link
-                          href={`/admin/organizations/${org.id}`}
+                          href={`/admin/organizations/detail/?id=${encodeURIComponent(org.id)}`}
                           className="btn btn-sm btn-outline-primary"
                           aria-label={`Manage organization ${org.name}`}
                         >

@@ -6,33 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '../../context/AuthContext';
 import styles from './login.module.css';
 
-type DemoAccount = {
-  title: string;
-  email: string;
-  password: string;
-  icon: string;
-};
 
-const demoAccounts: DemoAccount[] = [
-  {
-    title: 'Super Admin',
-    email: 'superadmin@browniepoints.com',
-    password: 'Admin@123456',
-    icon: 'bi-person-fill',
-  },
-  {
-    title: 'HR Manager (Acme Tech)',
-    email: 'hr@acme.com',
-    password: 'Hr@123456',
-    icon: 'bi-people-fill',
-  },
-  {
-    title: 'Employee (Alex Miller)',
-    email: 'alex.miller@acme.com',
-    password: 'Employee@123',
-    icon: 'bi-person-badge-fill',
-  },
-];
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -68,11 +42,7 @@ export default function LoginPage() {
     }
   };
 
-  const fillDemo = (demoEmail: string, demoPass: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError(null);
-  };
+
 
   return (
     <main id="main-content" tabIndex={-1} className={styles.loginPage}>
@@ -120,7 +90,7 @@ export default function LoginPage() {
             <div className={styles.cardHeading}>
               <span className={styles.cardEyebrow}>WELCOME BACK</span>
               <h2>Enterprise Portal Sign In</h2>
-              <p>Enter your corporate credentials or select a pre-configured demo account below.</p>
+              <p>Enter your corporate credentials to continue to your dashboard.</p>
             </div>
 
             {error && (

@@ -5,6 +5,7 @@ export function generateStaticParams() {
   return [{ token: 'default' }];
 }
 
-export default function Page({ params }: { params: { token: string } }) {
-  return <InvitationAcceptancePage initialToken={params?.token} />;
+export default async function Page({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  return <InvitationAcceptancePage initialToken={token} />;
 }

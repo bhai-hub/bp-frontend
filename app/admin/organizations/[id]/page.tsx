@@ -5,6 +5,7 @@ export function generateStaticParams() {
   return [{ id: 'default' }];
 }
 
-export default function Page({ params }: { params: { id: string } }) {
-  return <OrganizationDetailPage initialId={params?.id} />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <OrganizationDetailPage initialId={id} />;
 }
